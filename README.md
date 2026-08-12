@@ -30,7 +30,7 @@
   <a href="https://docs.pelton.app/themes/">
     <img src="https://img.shields.io/badge/Theme_docs-docs.pelton.app-blue?style=for-the-badge" alt="Theme docs">
   </a>
-  <a href="https://arne.sh/discord">
+  <a href="https://discord.gg/UzPNGZYy6V">
     <img src="https://img.shields.io/badge/Discord-Join-7289DA?style=for-the-badge&logo=discord&logoColor=white" alt="Discord">
   </a>
 </p>
