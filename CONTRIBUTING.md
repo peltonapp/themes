@@ -20,7 +20,7 @@ themes/
     ├── README.md            # your description (CI prepends a metadata header)
     ├── LICENSE              # required
     ├── your-theme.peltontheme  # one file, or several if the pack ships variants
-    └── preview.png          # recommended, not required
+    └── preview.png          # required, unless the theme file carries its own preview
 ```
 
 - **Folder name** = your theme's slug: lowercase, digits and dashes only
@@ -81,12 +81,14 @@ A `.peltontheme` is just a zip with `manifest.json` at its root.
 | Folder holds a `LICENSE` | ✅ Yes | Reuse terms must be clear. |
 | `manifest.json` at container root, `manifestVersion: 1` | ✅ Yes | The only fixed file; the engine refuses newer formats. |
 | `name` and `base` (`light`/`dark`) set | ✅ Yes | Minimum a theme needs to apply. |
+| `author`, `version` and `description` set, and a real name (not `Theme1`) | ✅ Yes | The gallery shows them; a theme without them looks abandoned. |
 | `id` is a lowercase slug (`a-z`, `0-9`, `-`) | ✅ Yes | Names the install folder and drives update detection. |
 | Only allowlisted tokens, with safe values | ✅ Yes | No `;`, `{`, `}`, `@` or `url()` in token values. |
 | No remote `url()` or `@import` in CSS | ✅ Yes | Remote references can track users; **bundle** fonts and images instead. |
 | Within size caps | ✅ Yes | 20 MB container · 1 MB CSS total · 5 MB per asset. |
-| A `preview` screenshot | 🟡 Recommended | Makes your gallery card show the theme, not a plain swatch. |
+| A preview screenshot: `preview.png` in the folder, or `preview` in the manifest | ✅ Yes | The gallery card and the theme page show it. |
 | A `README.md` describing the theme | 🟡 Recommended | Context, credits, links, socials. |
+| README images live in the theme folder | 🟡 Recommended | The gallery loads nothing from other sites, so an image linked from elsewhere is left out there. |
 
 ### State the version and compatibility
 
@@ -125,7 +127,7 @@ You can contribute either way. Pull requests are preferred.
 ### Option B — Issue form
 
 Not comfortable with git? Open a
-[**Submit a theme**](https://github.com/TRC-Loop/pelton-themes/issues/new/choose)
+[**Submit a theme**](https://github.com/peltonapp/themes/issues/new/choose)
 issue, attach your theme, and a maintainer will turn it into a PR for you.
 
 > [!IMPORTANT]
@@ -153,7 +155,8 @@ Not enforced, but the difference between a good theme and a great one:
   inlined and work offline.
 - **Credit your sources.** Porting an existing palette? Name and link the
   original in your README.
-- **Add a preview.** One screenshot of an inbox does more than any description.
+- **Show real mail in the preview.** Take the screenshot with
+  `--potatoes-are-nice`, with a message open, at about 1400 pixels wide.
 
 ---
 

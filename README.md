@@ -14,17 +14,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TRC-Loop/pelton-themes/issues/new?template=submit_theme.yml">
+  <a href="https://github.com/peltonapp/themes/issues/new?template=submit_theme.yml">
     <img src="https://img.shields.io/badge/%E2%9C%A8%20Submit%20a%20theme-2e3440?style=for-the-badge&labelColor=88c0d0&color=2e3440" height="42" alt="Submit a theme">
   </a>
   &nbsp;
-  <a href="https://github.com/TRC-Loop/pelton-themes/issues/new?template=suggest_theme.yml">
+  <a href="https://github.com/peltonapp/themes/issues/new?template=suggest_theme.yml">
     <img src="https://img.shields.io/badge/%F0%9F%92%A1%20Request%20a%20theme-eceff4?style=for-the-badge&labelColor=5e81ac&color=eceff4" height="42" alt="Request a theme">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/TRC-Loop/pelton-themes/blob/main/CONTRIBUTING.md">
+  <a href="https://github.com/peltonapp/themes/blob/main/CONTRIBUTING.md">
     <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge" alt="PRs Welcome">
   </a>
   <a href="https://docs.pelton.app/themes/">
@@ -57,9 +57,9 @@ repository collects them so you can find one, download it, and share your own.
 | 🖼️ **Theme gallery** | <https://themes.pelton.app> |
 | 📖 **Documentation** | <https://docs.pelton.app> |
 | 🎨 **Theme docs** | <https://docs.pelton.app/themes/> · [format spec](https://docs.pelton.app/themes/format/) · [create a theme](https://docs.pelton.app/themes/create/) |
-| 💻 **Main app repo** | <https://github.com/TRC-Loop/Pelton> |
-| 🖥️ **Website repo** | <https://github.com/TRC-Loop/pelton.app> |
-| 🎭 **This repo** | <https://github.com/TRC-Loop/pelton-themes> |
+| 💻 **Main app repo** | <https://github.com/peltonapp/Pelton> |
+| 🖥️ **Website repo** | <https://github.com/peltonapp/website> |
+| 🎭 **This repo** | <https://github.com/peltonapp/themes> |
 | 💬 **Community** | <https://arne.sh/discord> |
 
 ## <img src="https://api.iconify.design/tabler/download.svg?color=888888" width="24" align="center"> Install a theme

@@ -50,6 +50,13 @@ MAX_CONTAINER = 20 * 1024 * 1024
 MAX_CSS_TOTAL = 1 * 1024 * 1024
 MAX_ASSET = 5 * 1024 * 1024
 
+PREVIEW_EXTS = (".png", ".webp", ".jpg", ".jpeg", ".gif", ".avif", ".svg")
+PLACEHOLDER_NAME = re.compile(r"^(my[ -]?theme|theme|untitled|new theme|test)[ -]?\d*$", re.IGNORECASE)
+README_REMOTE_IMAGE = re.compile(
+    r"""!\[[^\]]*\]\(\s*(?:https?:)?//|<img\b[^>]*\bsrc\s*=\s*['"]?\s*(?:https?:)?//""",
+    re.IGNORECASE,
+)
+
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 SEMVER_ISH = re.compile(r"^\d+(\.\d+){0,3}$")
 
@@ -104,8 +111,12 @@ def validate_pack(pack: Path, rep: Reporter) -> None:
 
         if manifest.get("manifestVersion") != 1:
             rep.error("manifestVersion must be 1")
-        if not manifest.get("name"):
-            rep.error("name is required")
+        for key in ("name", "author", "version", "description"):
+            if not str(manifest.get(key) or "").strip():
+                rep.error(f"{key} is required")
+        name = str(manifest.get("name") or "").strip()
+        if PLACEHOLDER_NAME.match(name):
+            rep.error(f'name "{name}" looks like a placeholder; give the theme its own name')
         base = manifest.get("base")
         if base not in ("light", "dark"):
             rep.error('base is required and must be "light" or "dark"')
@@ -127,9 +138,7 @@ def validate_pack(pack: Path, rep: Reporter) -> None:
 
 
         preview = manifest.get("preview")
-        if not preview:
-            rep.warn("no preview image set (recommended for the gallery)")
-        elif preview not in names:
+        if preview and preview not in names:
             rep.error(f'preview "{preview}" is not in the container')
 
 
@@ -194,6 +203,12 @@ def validate_theme_dir(folder: Path) -> Reporter:
     readmes = list(folder.glob("README.*")) + list(folder.glob("readme.*"))
     if not readmes:
         rep.warn("no README found (recommended)")
+    for readme in sorted(set(readmes)):
+        if README_REMOTE_IMAGE.search(readme.read_text(encoding="utf-8", errors="replace")):
+            rep.warn(
+                f"{readme.name} links an image on another site; the gallery leaves it out. "
+                "Put the image in the theme folder and link it by file name"
+            )
 
     packs = sorted(folder.glob("*.peltontheme"))
 
@@ -208,7 +223,30 @@ def validate_theme_dir(folder: Path) -> Reporter:
     for pack in all_packs:
         validate_pack(pack, rep)
 
+    if all_packs and not _has_preview(folder, all_packs):
+        rep.error(
+            "a preview screenshot is required: add preview.png to the folder "
+            'or set "preview" in the manifest'
+        )
+
     return rep
+
+
+def _has_preview(folder: Path, packs: list[Path]) -> bool:
+    if any((folder / ("preview" + ext)).exists() for ext in PREVIEW_EXTS):
+        return True
+    for pack in packs:
+        try:
+            with zipfile.ZipFile(pack) as zf:
+                names = zf.namelist()
+                if "manifest.json" not in names:
+                    continue
+                preview = json.loads(zf.read("manifest.json")).get("preview")
+                if preview and preview in names:
+                    return True
+        except (zipfile.BadZipFile, json.JSONDecodeError):
+            continue
+    return False
 
 
 def _is_theme_zip(path: Path) -> bool:
