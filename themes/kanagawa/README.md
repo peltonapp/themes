@@ -1,3 +1,28 @@
+<!-- PELTON-META:START (generated from manifest.json by CI — do not edit inside this block) -->
+> [!NOTE]
+> This section is generated automatically from the theme's `.peltontheme` manifest. Do not edit it by hand, change the theme and let CI re-render it.
+
+# Kanagawa
+
+*Dark and light themes inspired by Katsushika Hokusai's The Great Wave off Kanagawa, ported from kanagawa.nvim: Wave, Dragon and Lotus flavors.*
+
+| Field | Value |
+| --- | --- |
+| **Authors** | Sebastian Stark |
+| **Licenses** | `MIT` |
+| **Bases** | `dark`, `light` |
+| **Flavors** | 3 |
+
+| Flavor | Version | Base | Made for | Package |
+| --- | --- | --- | --- | --- |
+| Kanagawa Dragon | `1.5.2` | `dark` | Pelton `2026.4` | `KanagawaDragon.peltontheme` |
+| Kanagawa Lotus | `1.5.2` | `light` | Pelton `2026.4` | `KanagawaLotus.peltontheme` |
+| Kanagawa Wave | `1.5.2` | `dark` | Pelton `2026.4` | `KanagawaWave.peltontheme` |
+
+<!-- PELTON-META:END -->
+
+---
+
 # Kanagawa for Pelton
 
 A [Pelton](https://pelton.app) port of [Kanagawa](https://github.com/rebelot/kanagawa.nvim)
