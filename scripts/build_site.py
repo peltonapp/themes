@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import sys
 import zipfile
@@ -29,7 +30,7 @@ from mdrender import md_to_html
 
 META_END = "<!-- PELTON-META:END -->"
 
-REPO = "https://github.com/TRC-Loop/pelton-themes"
+REPO = "https://github.com/peltonapp/themes"
 FOLDER_BASE = f"{REPO}/tree/main/themes"
 CUSTOM_DOMAIN = "themes.pelton.app"
 
@@ -122,7 +123,75 @@ def detect_capabilities(pack: Path, manifest: dict) -> dict:
     }
 
 
-def author_readme(folder: Path) -> str:
+PALETTE_TOKENS = (
+    "surface-base", "surface-raised", "surface-sunken", "border-default",
+    "text-primary", "text-secondary", "accent", "link",
+    "success", "warning", "danger",
+)
+
+
+def pack_palette(pack: Path, manifest: dict) -> list[dict]:
+    """The colour tokens a pack sets, in PALETTE_TOKENS order."""
+    values: dict[str, str] = {}
+    tokens = manifest.get("tokens")
+    try:
+        with zipfile.ZipFile(pack) as zf:
+            names = zf.namelist()
+            maps = [tokens] if isinstance(tokens, dict) else []
+            if isinstance(tokens, list):
+                for entry in tokens:
+                    if entry in names:
+                        try:
+                            maps.append(json.loads(zf.read(entry)))
+                        except json.JSONDecodeError:
+                            pass
+            for tmap in maps:
+                if isinstance(tmap, dict):
+                    for k, v in tmap.items():
+                        values[str(k).lstrip("-")] = str(v)
+    except zipfile.BadZipFile:
+        return []
+    return [
+        {"token": name, "value": values[name]}
+        for name in PALETTE_TOKENS
+        if name in values and not any(ch in values[name] for ch in ";{}@<>\"'")
+    ]
+
+
+IMG_TAG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+IMG_SRC = re.compile(r"""\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
+REMOTE_SRC = re.compile(r"^\s*(?:[a-z][a-z0-9+.-]*:|//)", re.IGNORECASE)
+
+
+def localise_images(body: str, folder: Path, slug: str, asset_dir: Path) -> str:
+    """Keep the site free of requests to other hosts.
+
+    An image that lives in the theme folder is copied next to the theme's
+    other files and its address rewritten; an image on another host is dropped.
+    """
+    def fix(m: "re.Match[str]") -> str:
+        tag = m.group(0)
+        src = IMG_SRC.search(tag)
+        if not src:
+            return ""
+        value = next(g for g in src.groups() if g is not None)
+        if REMOTE_SRC.match(value):
+            return ""
+        rel = Path(value)
+        source = folder / rel
+        if rel.is_absolute() or ".." in rel.parts or not source.is_file():
+            return ""
+        if rel.suffix.lower() not in PREVIEW_EXTS:
+            return ""
+        target = asset_dir / rel.name
+        if not target.exists():
+            shutil.copy2(source, target)
+        return tag[:src.start()] + f'src="themes/{slug}/{rel.name}" loading="lazy"' + tag[src.end():]
+
+    return IMG_TAG.sub(fix, body)
+
+
+def author_readme(folder: Path, slug: str, asset_dir: Path) -> str:
     readme = folder / "README.md"
     if not readme.exists():
         return ""
@@ -134,7 +203,7 @@ def author_readme(folder: Path) -> str:
     text = text.strip()
     if not text or text.lstrip().startswith("<!--"):
         return ""
-    return md_to_html(text)
+    return localise_images(md_to_html(text), folder, slug, asset_dir)
 
 
 def collect_theme(folder: Path, out: Path) -> dict | None:
@@ -161,12 +230,14 @@ def collect_theme(folder: Path, out: Path) -> dict | None:
 
         shutil.copy2(pack, asset_dir / pack.name)
 
+        flavor_preview = ""
         result = extract_pack_preview(pack, manifest, asset_dir)
         if result:
             name, digest = result
+            flavor_preview = f"themes/{slug}/{name}"
             if digest not in seen_previews:
                 seen_previews.add(digest)
-                previews.append(f"themes/{slug}/{name}")
+                previews.append(flavor_preview)
 
         c = detect_capabilities(pack, manifest)
         for k in caps:
@@ -178,8 +249,12 @@ def collect_theme(folder: Path, out: Path) -> dict | None:
             "base": manifest.get("base", "dark"),
             "version": manifest.get("version", ""),
             "peltonMin": pel.get("min", ""),
+            "description": manifest.get("description", ""),
             "file": pack.name,
+            "size": pack.stat().st_size,
             "download": f"themes/{slug}/{pack.name}",
+            "preview": flavor_preview,
+            "palette": pack_palette(pack, manifest),
         })
 
 
@@ -205,7 +280,7 @@ def collect_theme(folder: Path, out: Path) -> dict | None:
         "folder": f"{FOLDER_BASE}/{slug}",
         "caps": caps,
         "url": f"{slug}.html",
-        "readme": author_readme(folder),
+        "readme": author_readme(folder, slug, asset_dir),
     }
 
 
@@ -301,7 +376,7 @@ SHELL = """<!doctype html>
     <nav class="header-links">
       <a href="https://pelton.app">Website</a>
       <a href="https://docs.pelton.app/themes/">Theme docs</a>
-      <a href="https://github.com/TRC-Loop/pelton-themes">GitHub</a>
+      <a href="https://github.com/peltonapp/themes">GitHub</a>
     </nav>
   </div>
 </header>
@@ -316,10 +391,10 @@ __BODY__
       <a href="https://docs.pelton.app/themes/">Theme docs</a>
       <a href="https://docs.pelton.app/themes/format/">Format spec</a>
       <a href="https://docs.pelton.app/themes/create/">Create a theme</a>
-      <a href="https://github.com/TRC-Loop/Pelton">App repo</a>
-      <a href="https://github.com/TRC-Loop/pelton.app">Website repo</a>
-      <a href="https://github.com/TRC-Loop/pelton-themes">Themes repo</a>
-      <a href="https://github.com/TRC-Loop/Pelton/releases">Releases</a>
+      <a href="https://github.com/peltonapp/Pelton">App repo</a>
+      <a href="https://github.com/peltonapp/website">Website repo</a>
+      <a href="https://github.com/peltonapp/themes">Themes repo</a>
+      <a href="https://github.com/peltonapp/Pelton/releases">Releases</a>
       <a href="https://arne.sh/discord">Discord</a>
     </div>
     <div class="legal">
@@ -334,22 +409,14 @@ __BODY__
   <div class="modal">
     <h2 id="modal-title">Download this theme?</h2>
     <p class="modal-theme" id="modal-theme"></p>
-    <div class="flavor-picker" id="modal-flavors" hidden>
-      <span class="flavor-label">Choose a flavor</span>
-      <div class="flavor-options" id="modal-flavor-options"></div>
-    </div>
-    <div class="warn">
-      <span>&#9888;&#65039;</span>
-      <span><strong>Third-party content.</strong> Themes are community-submitted. We check every submission, but some things can slip through. A theme is code-adjacent, so treat it like anything you download from the internet. You install it at your own risk.</span>
-    </div>
+    <p class="warn"><strong>Made by the community.</strong> Every submission is checked before it is listed, but a theme can carry its own CSS, so treat it like any other download.</p>
     <ul>
-      <li>Pelton shows you the metadata and raw CSS before anything installs.</li>
-      <li>Remote resources are flagged and stripped by default at import.</li>
-      <li>Only import themes you are comfortable trusting.</li>
+      <li>Pelton shows what the theme changes, and its CSS, before it installs.</li>
+      <li>Anything a theme tries to load from the internet is flagged and removed on import.</li>
     </ul>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="modal-cancel" type="button">Cancel</button>
-      <button class="btn btn-primary" id="modal-confirm" type="button">I understand, download</button>
+      <button class="btn btn-primary" id="modal-confirm" type="button">Download</button>
     </div>
   </div>
 </div>
@@ -362,17 +429,29 @@ __BODY__
 
 GALLERY_BODY = """<main class="wrap">
   <section class="hero">
-    <h1>Pelton Themes</h1>
-    <p class="tagline">Community themes for <a href="https://pelton.app">Pelton</a>. Preview, download, import.</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/TRC-Loop/pelton-themes/issues/new?template=submit_theme.yml">Submit a theme</a>
-      <a class="btn btn-ghost" href="https://github.com/TRC-Loop/pelton-themes/blob/main/CONTRIBUTING.md">How it works</a>
+    <div class="hero-text">
+      <h1>Themes for Pelton</h1>
+      <p>Colours, fonts and polish made by the community for <a href="https://pelton.app">Pelton</a>. Every theme is checked before it is listed here.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/peltonapp/themes/issues/new?template=submit_theme.yml">Submit a theme</a>
+        <a class="btn btn-ghost" href="https://docs.pelton.app/themes/create/">Make your own</a>
+      </div>
     </div>
+    <ol class="steps" aria-label="How to install a theme">
+      <li><span><strong>Download</strong> a theme from its page.</span></li>
+      <li><span>In Pelton, open <strong>Settings</strong>, then <strong>Appearance</strong>, and choose <strong>Import theme</strong>.</span></li>
+      <li><span>Check what it changes and install it.</span></li>
+    </ol>
   </section>
 
   <div class="toolbar">
-    <input type="search" id="search" placeholder="Search themes by name, author or description…" aria-label="Search themes">
-    <span class="count" id="count">__COUNT__</span>
+    <input type="search" id="search" placeholder="Search by name, author or description" aria-label="Search themes">
+    <div class="segmented" id="base-filter" role="group" aria-label="Show themes">
+      <button type="button" data-base="" aria-pressed="true">All</button>
+      <button type="button" data-base="light" aria-pressed="false">Light</button>
+      <button type="button" data-base="dark" aria-pressed="false">Dark</button>
+    </div>
+    <span class="count" id="count" aria-live="polite">__COUNT__</span>
   </div>
 
   <div class="grid" id="grid"></div>

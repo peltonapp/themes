@@ -22,7 +22,8 @@
 - [ ] I wrote a `README.md` describing the theme (the metadata header is added by CI — do not write it yourself).
 - [ ] No remote `url()` or `@import`; fonts and images are bundled inside the file.
 - [ ] The theme imports and applies cleanly in Pelton.
-- [ ] A preview screenshot is included _(recommended, not required)_.
+- [ ] A preview screenshot is included (`preview.png` in the folder, or `preview` in the manifest).
+- [ ] The manifest sets `name`, `author`, `version` and `description`.
 
 ## Notes
 

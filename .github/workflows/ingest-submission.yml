@@ -40,7 +40,7 @@ jobs:
           gh issue comment "${{ github.event.issue.number }}" --body \
             "🤖 I couldn't open a pull request automatically: ${{ steps.ingest.outputs.reason }}
 
-          Please edit the issue to fix it, or open a pull request yourself following [CONTRIBUTING.md](https://github.com/TRC-Loop/pelton-themes/blob/main/CONTRIBUTING.md)."
+          Please edit the issue to fix it, or open a pull request yourself following [CONTRIBUTING.md](https://github.com/peltonapp/themes/blob/main/CONTRIBUTING.md)."
 
       - name: Rename .zip to .peltontheme
         if: steps.ingest.outputs.ok == 'true'

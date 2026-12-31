@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Pelton (main app) issues
-    url: https://github.com/TRC-Loop/Pelton/issues
+    url: https://github.com/peltonapp/Pelton/issues
     about: Bugs or feature requests for the Pelton email client itself belong here, not in the themes repo.
   - name: Theme format documentation
     url: https://docs.pelton.app/themes/

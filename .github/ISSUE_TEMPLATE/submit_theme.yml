@@ -11,7 +11,7 @@ body:
         > [!NOTE]
         > If you are comfortable with git, opening a **pull request** is faster
         > and gives you full credit in the history. See
-        > [CONTRIBUTING.md](https://github.com/TRC-Loop/pelton-themes/blob/main/CONTRIBUTING.md).
+        > [CONTRIBUTING.md](https://github.com/peltonapp/themes/blob/main/CONTRIBUTING.md).
         > This form is the no-git fallback: a maintainer turns it into a PR for you.
   - type: input
     id: name
@@ -102,7 +102,7 @@ body:
           required: true
         - label: I have the right to share this theme.
           required: true
-        - label: A preview image is included (recommended).
-          required: false
+        - label: The theme file carries a preview screenshot (`preview` in its manifest). The gallery does not list a theme without one.
+          required: true
         - label: I renamed the file to `.zip` for upload (GitHub rejects `.peltontheme`).
           required: true
